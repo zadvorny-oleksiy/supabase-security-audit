@@ -10,14 +10,21 @@ type Row = {
   role: string
   invoice_count: number
   paid_total: number
+  last_sign_in_at: string | null
 }
 
 export default function Admin() {
   const [rows, setRows] = useState<Row[]>([])
+  const [denied, setDenied] = useState(false)
 
   useEffect(() => {
-    supabase.rpc('admin_platform_stats').then(({ data }) => setRows(data ?? []))
+    supabase.rpc('admin_platform_stats').then(({ data, error }) => {
+      setDenied(!!error)
+      setRows(data ?? [])
+    })
   }, [])
+
+  if (denied) return <p className="text-slate-500">This page is for administrators only.</p>
 
   return (
     <Card>
@@ -29,6 +36,7 @@ export default function Admin() {
             <th>Role</th>
             <th>Invoices</th>
             <th>Revenue</th>
+            <th>Last sign-in</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100">
@@ -41,6 +49,7 @@ export default function Admin() {
               <td>{r.role}</td>
               <td>{r.invoice_count}</td>
               <td>{money(r.paid_total)}</td>
+              <td>{r.last_sign_in_at?.slice(0, 16).replace('T', ' ') ?? '—'}</td>
             </tr>
           ))}
         </tbody>
