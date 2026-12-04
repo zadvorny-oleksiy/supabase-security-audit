@@ -1,8 +1,23 @@
 // The main flow still works after all security fixes:
 // client → project with a file → invoice → email → public link → paid with a note.
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
 const ALICE = { email: 'alice@clientdesk.test', password: 'alice-demo-pass' }
+
+// The Content Security Policy (vercel.json) applies only on the deployed site. Run with
+// E2E_BASE_URL=<site> to check that it blocks nothing the app needs.
+const cspViolations: string[] = []
+function watchCsp(page: Page) {
+  page.on('console', (msg) => {
+    if (msg.type() === 'error' && /Content Security Policy/.test(msg.text()))
+      cspViolations.push(msg.text())
+  })
+}
+test.beforeEach(({ page }) => {
+  cspViolations.length = 0
+  watchCsp(page)
+})
+test.afterEach(() => expect(cspViolations).toEqual([]))
 
 test('freelancer bills a client who pays through the public link', async ({ page, browser }) => {
   const run = Date.now()
@@ -50,6 +65,7 @@ test('freelancer bills a client who pays through the public link', async ({ page
 
   // The client opens the link without an account and pays.
   const visitor = await browser.newPage()
+  watchCsp(visitor)
   await visitor.goto(publicUrl!)
   await expect(visitor.getByText('$123.45')).toBeVisible()
   await visitor.getByLabel(/Note for the freelancer/).fill('Paid by **bank transfer**')
