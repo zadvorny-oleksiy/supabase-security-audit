@@ -1,0 +1,17 @@
+{
+  "results": [
+    {
+      "name": "rls_enabled_no_policy",
+      "title": "RLS Enabled No Policy",
+      "level": "INFO",
+      "facing": "EXTERNAL",
+      "categories": ["SECURITY"],
+      "description": "Detects cases where row level security (RLS) has been enabled on a table but no RLS policies have been created.",
+      "detail": "Table `public.outbox` has RLS enabled, but no policies exist",
+      "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy",
+      "metadata": { "name": "outbox", "type": "table", "schema": "public" },
+      "cacheKey": "rls_enabled_no_policy_public_outbox"
+    }
+  ],
+  "message": "db advisors"
+}
