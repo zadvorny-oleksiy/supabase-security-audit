@@ -18,7 +18,7 @@ Deno.serve(async (req) => {
 
   const { data: invoice, error } = await supabase
     .from('invoices')
-    .select('id, amount, currency, description, owner_id')
+    .select('id, amount, currency, description, owner_id, public_token')
     .eq('id', invoiceId)
     .single()
   if (error) {
@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
   await supabase.from('outbox').insert({
     to_email: to,
     subject: `Invoice #${invoice.id} from ${owner?.full_name ?? 'your freelancer'}`,
-    body: `${invoice.description}\nAmount: ${invoice.amount} ${invoice.currency}\nPay here: ${appUrl}/i/${invoice.id}`,
+    body: `${invoice.description}\nAmount: ${invoice.amount} ${invoice.currency}\nPay here: ${appUrl}/i/${invoice.public_token}`,
   })
 
   return new Response(JSON.stringify({ ok: true }), {

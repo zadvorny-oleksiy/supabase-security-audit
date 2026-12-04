@@ -32,7 +32,7 @@ export default function InvoiceDetail() {
 
   if (!invoice) return <p className="text-slate-500">Loading…</p>
 
-  const publicUrl = `${window.location.origin}/i/${invoice.id}`
+  const publicUrl = `${window.location.origin}/i/${invoice.public_token}`
 
   async function send() {
     const { error } = await supabase.functions.invoke('send-invoice', {

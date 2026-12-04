@@ -6,13 +6,13 @@ import { supabase } from '../lib/supabase'
 import { money, type PublicInvoice as PublicInvoiceRow } from '../lib/types'
 
 export default function PublicInvoice() {
-  const { id } = useParams()
+  const { token } = useParams()
   const [invoice, setInvoice] = useState<PublicInvoiceRow | null>(null)
   const [note, setNote] = useState('')
   const [notFound, setNotFound] = useState(false)
 
   async function load() {
-    const { data } = await supabase.rpc('get_public_invoice', { p_id: Number(id) })
+    const { data } = await supabase.rpc('get_public_invoice', { p_token: token! })
     const row = data?.[0] ?? null
     if (!row) setNotFound(true)
     setInvoice(row)
@@ -20,10 +20,10 @@ export default function PublicInvoice() {
 
   useEffect(() => {
     void load()
-  }, [id])
+  }, [token])
 
   async function markPaid() {
-    await supabase.rpc('mark_invoice_paid', { p_id: Number(id), p_note: note || null })
+    await supabase.rpc('mark_invoice_paid', { p_token: token!, p_note: note || null })
     void load()
   }
 

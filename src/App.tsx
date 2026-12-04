@@ -18,7 +18,7 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<Login />} />
-          <Route path="/i/:id" element={<PublicInvoice />} />
+          <Route path="/i/:token" element={<PublicInvoice />} />
           <Route element={<Layout />}>
             <Route index element={<Dashboard />} />
             <Route path="clients" element={<Clients />} />

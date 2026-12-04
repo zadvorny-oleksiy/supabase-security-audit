@@ -26,6 +26,7 @@ export type Invoice = {
   due_date: string | null
   payer_note: string | null
   paid_at: string | null
+  public_token: string
   created_at: string
 }
 
