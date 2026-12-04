@@ -38,3 +38,7 @@ playwright-report
 
 # Demo video temp files
 docs/.video-tmp
+.vercel
+.env*
+!.env.example
+!supabase/.env.example
