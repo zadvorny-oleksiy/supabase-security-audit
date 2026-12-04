@@ -16,7 +16,7 @@ can read.
 | **Video** (50 s)   | [docs/demo.mp4](docs/demo.mp4): two attacks before and after, then all 15 findings |
 | **Findings**       | [audit/findings.md](audit/findings.md): 3 critical, 8 high, 3 medium, 1 low        |
 | **Attack scripts** | [audit/exploits/](audit/exploits/): one per finding, `npm run audit:exploits`      |
-| **Reusable kit**   | [audit-kit/](audit-kit/): checklist, test templates, CI job, report template       |
+| **Reusable kit**   | [audit-kit/](audit-kit/): 30-second quick check, checklist, test templates, CI job |
 
 ## Before and after
 

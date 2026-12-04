@@ -260,7 +260,9 @@ Output: [`audit/automated/advisors-cloud-fixed.json`](../audit/automated/advisor
 2. New tables: RLS and owner policies in the same migration. New `security definer` functions: check
    `auth.uid()` inside and revoke them from `anon` unless needed.
 3. Never pass a server key to the browser. If a feature needs one, it belongs in an Edge Function.
-4. Consider a Content Security Policy header as a second layer against XSS.
+4. Keep the Content Security Policy in `vercel.json` (added after the audit): a second layer against XSS, so even
+   a script that slips past DOMPurify cannot load code or send data to other sites. The e2e suite fails on any
+   violation when run against the deployed site.
 
 ---
 

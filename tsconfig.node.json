@@ -19,5 +19,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["vite.config.ts", "vitest.config.ts", "playwright.config.ts", "audit", "tests", "scripts"]
+  "include": ["vite.config.ts", "vitest.config.ts", "playwright.config.ts", "audit", "audit-kit/quick-check.ts", "tests", "scripts"]
 }
