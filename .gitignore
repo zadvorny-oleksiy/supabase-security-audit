@@ -42,3 +42,4 @@ docs/.video-tmp
 .env*
 !.env.example
 !supabase/.env.example
+ARTICLE.md
