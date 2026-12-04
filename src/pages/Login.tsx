@@ -13,6 +13,7 @@ export default function Login() {
   const [fullName, setFullName] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [checkEmail, setCheckEmail] = useState(false)
 
   if (session) return <Navigate to="/" replace />
 
@@ -20,16 +21,21 @@ export default function Login() {
     e.preventDefault()
     setBusy(true)
     setError(null)
-    const { error } =
-      mode === 'signin'
-        ? await supabase.auth.signInWithPassword({ email, password })
-        : await supabase.auth.signUp({
-            email,
-            password,
-            options: { data: { full_name: fullName } },
-          })
+    if (mode === 'signin') {
+      const { error } = await supabase.auth.signInWithPassword({ email, password })
+      setBusy(false)
+      if (error) setError(error.message)
+      return
+    }
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { full_name: fullName }, emailRedirectTo: window.location.origin },
+    })
     setBusy(false)
-    if (error) setError(error.message)
+    if (error) return setError(error.message)
+    // Email confirmation is on: no session until the link in the email is opened.
+    if (!data.session) setCheckEmail(true)
   }
 
   return (
@@ -39,6 +45,11 @@ export default function Login() {
         <h1 className="mb-1 text-2xl font-semibold text-indigo-700">Clientdesk</h1>
         <p className="mb-6 text-sm text-slate-500">Clients, projects and invoices in one place.</p>
         <Card>
+          {checkEmail && (
+            <p className="mb-4 rounded-md bg-emerald-50 p-3 text-sm text-emerald-800">
+              Check your inbox: open the confirmation link, then sign in.
+            </p>
+          )}
           <form onSubmit={submit} className="space-y-4">
             {mode === 'signup' && (
               <Field label="Full name">
@@ -59,7 +70,14 @@ export default function Login() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
+                minLength={mode === 'signup' ? 10 : undefined}
+                autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
               />
+              {mode === 'signup' && (
+                <span className="mt-1 block text-xs text-slate-500">
+                  At least 10 characters, with lowercase, uppercase letters and digits.
+                </span>
+              )}
             </Field>
             <ErrorText message={error} />
             <Button type="submit" disabled={busy} className="w-full">
