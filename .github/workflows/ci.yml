@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Secrets, lint, types, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      VITE_SUPABASE_URL: https://example.supabase.co
+      VITE_SUPABASE_ANON_KEY: ci-placeholder
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # gitleaks scans the whole history
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Fails on any secret committed after F15. The rotated keys are listed in .gitleaksignore.
+      - name: gitleaks
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz | tar xz gitleaks
+          ./gitleaks git . --no-banner --redact
+      - run: npm run check
+      - run: npm audit --omit=dev --audit-level=high
+
+  security:
+    name: Attacks, RLS tests, e2e (local Supabase)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: check
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # the F15 exploit reads the Git history
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      # A throwaway stack in Docker with its own random JWT secret. Never the cloud project.
+      - name: Start local Supabase
+        run: |
+          echo "LOCAL_JWT_SECRET=$(openssl rand -hex 32)" > supabase/.env
+          npx supabase start -x realtime,imgproxy,studio,logflare,vector,supavisor
+
+      - name: RLS tests (pgTAP)
+        run: npx supabase test db
+
+      - name: Start the app
+        run: |
+          eval "$(npx supabase status -o env)"
+          echo "::add-mask::$SERVICE_ROLE_KEY"
+          printf 'VITE_SUPABASE_URL=%s\nVITE_SUPABASE_ANON_KEY=%s\n' "$API_URL" "$ANON_KEY" > .env
+          npx playwright install --with-deps chromium
+          nohup npm run dev > vite.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:5173 > /dev/null && break; sleep 1; done
+
+      - name: Attack scripts must all be blocked
+        run: npm run test:security
+
+      - name: Main user flow (Playwright)
+        run: npm run test:e2e
+
+      - name: Attack table in the job summary
+        if: always()
+        run: npm run -s audit:exploits >> "$GITHUB_STEP_SUMMARY"
