@@ -36,7 +36,7 @@ export default function InvoiceDetail() {
 
   async function send() {
     const { error } = await supabase.functions.invoke('send-invoice', {
-      body: { invoiceId: invoice!.id, to: client?.email },
+      body: { invoiceId: invoice!.id },
     })
     setMessage(error ? `Could not send: ${error.message}` : `Sent to ${client?.email}`)
   }
