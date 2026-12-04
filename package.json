@@ -16,7 +16,8 @@
     "audit:exploits": "node audit/run.ts",
     "test:security": "vitest run tests/security.test.ts",
     "test:e2e": "playwright test",
-    "test:db": "supabase test db"
+    "test:db": "supabase test db",
+    "report:pdf": "node scripts/report-pdf.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

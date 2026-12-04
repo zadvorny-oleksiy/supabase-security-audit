@@ -1,6 +1,6 @@
 # Supabase app security checklist
 
-Used for the Clientdesk audit; written to be reused on any Supabase + browser-client app.
+Used for the Clientdesk audit; written to be reused on any Supabase app with a browser or mobile client.
 Roles to test with: **anon** (only the public key), **user A**, **user B**, **admin**.
 
 ## 1. Keys and secrets
