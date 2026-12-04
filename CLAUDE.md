@@ -27,7 +27,8 @@ Supabase (Postgres, Auth, Storage, one Edge Function) · Vitest (exploit tests) 
 ## Commands
 
 ```bash
-npx supabase start     # local stack on ports 563xx (Aurora Booking uses 543xx)
+npx supabase start     # local stack on ports 563xx (Aurora Booking uses 543xx); needs supabase/.env
+npm run audit:exploits # run the 15 attacks (table of VULNERABLE / SAFE)
 npm run dev            # app on http://localhost:5173
 npm run db:reset       # re-apply migrations + seed
 npm run check          # lint + typecheck + build

@@ -3,7 +3,10 @@
 import { exploits } from './exploits/index.ts'
 import type { Finding } from './lib.ts'
 
-const only = process.argv.slice(2).filter((a) => /^F\d+$/i.test(a)).map((a) => Number(a.slice(1)))
+const only = process.argv
+  .slice(2)
+  .filter((a) => /^F\d+$/i.test(a))
+  .map((a) => Number(a.slice(1)))
 const selected = exploits.filter((_, i) => !only.length || only.includes(i + 1))
 
 const results: Finding[] = []

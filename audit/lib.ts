@@ -1,16 +1,27 @@
 // Shared setup for the exploit scripts. Every exploit runs against the LOCAL stack by default.
+import { execFileSync } from 'node:child_process'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 
-// Well-known default keys of the local Supabase CLI stack (public, not secrets).
-const LOCAL_ANON =
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0'
-const LOCAL_SERVICE =
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU'
+// Keys come from the environment, or from the running local stack (`supabase status`).
+// Nothing is hard-coded: the local JWT secret was rotated after F15.
+function localKeys(): { anon: string; service: string } {
+  if (process.env.AUDIT_ANON_KEY && process.env.AUDIT_SERVICE_KEY) {
+    return { anon: process.env.AUDIT_ANON_KEY, service: process.env.AUDIT_SERVICE_KEY }
+  }
+  const status = JSON.parse(
+    execFileSync('npx', ['supabase', 'status', '-o', 'json'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }),
+  )
+  return { anon: status.ANON_KEY, service: status.SERVICE_ROLE_KEY }
+}
 
+const keys = localKeys()
 export const API_URL = process.env.AUDIT_API_URL ?? 'http://127.0.0.1:56321'
-export const ANON_KEY = process.env.AUDIT_ANON_KEY ?? LOCAL_ANON
+export const ANON_KEY = keys.anon
 // The auditor's own key: used only to set up preconditions, verify effects and clean up.
-export const SERVICE_KEY = process.env.AUDIT_SERVICE_KEY ?? LOCAL_SERVICE
+export const SERVICE_KEY = keys.service
 export const APP_URL = process.env.AUDIT_APP_URL ?? 'http://localhost:5173'
 
 const host = new URL(API_URL).hostname

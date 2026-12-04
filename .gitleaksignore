@@ -1,0 +1,7 @@
+# Keys from commit 3dcf031 (finding F15). The local JWT secret that signed them was rotated,
+# so they no longer work. Listed here so CI flags only new leaks.
+3dcf03186798bdae268a3f09db9fe35c25ce6c2c:.env:jwt:2
+3dcf03186798bdae268a3f09db9fe35c25ce6c2c:.env:jwt:3
+# Default local-stack keys that audit/lib.ts used in c9d7279; same rotated secret, no longer valid.
+c9d72790dc4d21ddd00b1df1030372d89f60a690:audit/lib.ts:jwt:6
+c9d72790dc4d21ddd00b1df1030372d89f60a690:audit/lib.ts:jwt:8

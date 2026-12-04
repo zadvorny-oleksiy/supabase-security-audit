@@ -10,7 +10,9 @@ Work in progress: audit, fixes and the client report are coming next.
 
 ```bash
 npm install
+echo "LOCAL_JWT_SECRET=$(openssl rand -hex 32)" > supabase/.env   # own JWT secret (F15)
 npx supabase start      # local stack on ports 563xx
+# put ANON_KEY from `npx supabase status` into .env (see .env.example)
 npm run db:reset        # schema + demo data
 npm run dev             # http://localhost:5173
 ```
