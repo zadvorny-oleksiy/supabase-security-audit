@@ -22,10 +22,7 @@ export default function PublicInvoice() {
   }, [id])
 
   async function markPaid() {
-    await supabase
-      .from('invoices')
-      .update({ status: 'paid', paid_at: new Date().toISOString(), payer_note: note || null })
-      .eq('id', Number(id))
+    await supabase.rpc('mark_invoice_paid', { p_id: Number(id), p_note: note || null })
     void load()
   }
 
