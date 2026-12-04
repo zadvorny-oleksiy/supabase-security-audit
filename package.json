@@ -14,7 +14,9 @@
     "check": "npm run lint && npm run typecheck && npm run build",
     "db:reset": "supabase db reset",
     "audit:exploits": "node audit/run.ts",
-    "test:security": "vitest run tests/security.test.ts"
+    "test:security": "vitest run tests/security.test.ts",
+    "test:e2e": "playwright test",
+    "test:db": "supabase test db"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
