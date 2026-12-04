@@ -83,6 +83,8 @@ export default function Invoices() {
           </Field>
           <Field label="Description">
             <Input
+              required
+              maxLength={500}
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
             />
@@ -90,6 +92,9 @@ export default function Invoices() {
           <Field label="Amount (USD)">
             <Input
               type="number"
+              required
+              min="0.01"
+              max="1000000"
               step="0.01"
               value={form.amount}
               onChange={(e) => setForm({ ...form, amount: e.target.value })}

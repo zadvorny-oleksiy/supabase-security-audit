@@ -61,7 +61,12 @@ export default function Projects() {
         <h2 className="mb-4 font-medium">New project</h2>
         <form onSubmit={add} className="space-y-3">
           <Field label="Title">
-            <Input value={title} onChange={(e) => setTitle(e.target.value)} />
+            <Input
+              required
+              maxLength={200}
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+            />
           </Field>
           <Field label="Client">
             <select

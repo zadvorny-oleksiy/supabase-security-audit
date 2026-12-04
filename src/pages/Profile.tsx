@@ -25,7 +25,7 @@ export default function Profile() {
           <Input value={session?.user.email ?? ''} disabled />
         </Field>
         <Field label="Full name">
-          <Input value={fullName} onChange={(e) => setFullName(e.target.value)} />
+          <Input maxLength={200} value={fullName} onChange={(e) => setFullName(e.target.value)} />
         </Field>
         <Button type="submit">Save</Button>
         {saved && <p className="text-sm text-emerald-700">Saved.</p>}

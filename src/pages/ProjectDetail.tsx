@@ -73,7 +73,12 @@ export default function ProjectDetail() {
           )}
         </div>
         {editing ? (
-          <Textarea rows={8} value={notes} onChange={(e) => setNotes(e.target.value)} />
+          <Textarea
+            rows={8}
+            maxLength={20000}
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+          />
         ) : (
           <Markdown text={project.notes || '_No notes yet._'} />
         )}

@@ -46,7 +46,12 @@ export default function PublicInvoice() {
             {invoice.status !== 'paid' ? (
               <>
                 <Field label="Note for the freelancer (optional, Markdown)">
-                  <Textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
+                  <Textarea
+                    rows={3}
+                    maxLength={2000}
+                    value={note}
+                    onChange={(e) => setNote(e.target.value)}
+                  />
                 </Field>
                 <Button onClick={markPaid} className="w-full">
                   I have paid this invoice

@@ -67,16 +67,24 @@ export default function Clients() {
         <h2 className="mb-4 font-medium">New client</h2>
         <form onSubmit={add} className="space-y-3">
           <Field label="Name">
-            <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+            <Input
+              required
+              maxLength={200}
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+            />
           </Field>
           <Field label="Email">
             <Input
+              type="email"
+              maxLength={320}
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
             />
           </Field>
           <Field label="Company">
             <Input
+              maxLength={200}
               value={form.company}
               onChange={(e) => setForm({ ...form, company: e.target.value })}
             />
