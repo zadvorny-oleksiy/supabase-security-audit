@@ -1,32 +1,19 @@
-# React + TypeScript + Vite
+# Clientdesk — Supabase security audit demo
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+> **Training app.** Clientdesk is a small client portal for freelancers, built **deliberately vulnerable**
+> (like OWASP Juice Shop) to demonstrate a security audit of an AI-style Supabase app. It is not a real
+> client project. Never deploy the `v0-vulnerable` tag.
 
-Currently, two official plugins are available:
+Work in progress: audit, fixes and the client report are coming next.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Run locally
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npx supabase start      # local stack on ports 563xx
+npm run db:reset        # schema + demo data
+npm run dev             # http://localhost:5173
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Demo users (local only): `alice@clientdesk.test` / `alice-demo-pass`, `bob@clientdesk.test` / `bob-demo-pass`,
+`admin@clientdesk.test` / `admin-demo-pass`.
