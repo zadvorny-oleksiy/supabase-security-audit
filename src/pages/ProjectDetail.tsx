@@ -50,6 +50,12 @@ export default function ProjectDetail() {
     void loadFiles()
   }
 
+  // The bucket is private: files open through a short-lived signed URL.
+  async function openFile(name: string) {
+    const { data } = await supabase.storage.from(BUCKET).createSignedUrl(`${folder}/${name}`, 60)
+    if (data) window.open(data.signedUrl, '_blank', 'noopener')
+  }
+
   if (!project) return <p className="text-slate-500">Loading…</p>
 
   return (
@@ -77,16 +83,9 @@ export default function ProjectDetail() {
         <ul className="mb-4 space-y-1 text-sm">
           {files.map((f) => (
             <li key={f.name}>
-              <a
-                className="text-indigo-600 underline"
-                href={
-                  supabase.storage.from(BUCKET).getPublicUrl(`${folder}/${f.name}`).data.publicUrl
-                }
-                target="_blank"
-                rel="noreferrer"
-              >
+              <button className="text-indigo-600 underline" onClick={() => openFile(f.name)}>
                 {f.name}
-              </a>
+              </button>
             </li>
           ))}
           {files.length === 0 && <li className="text-slate-500">No files yet.</li>}
