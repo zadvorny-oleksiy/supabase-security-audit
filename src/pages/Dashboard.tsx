@@ -15,7 +15,7 @@ export default function Dashboard() {
   useEffect(() => {
     const userId = session!.user.id
     supabase
-      .rpc('get_revenue_stats', { p_owner: userId })
+      .rpc('get_revenue_stats')
       .single()
       .then(({ data }) => setStats(data as Stats))
     supabase
