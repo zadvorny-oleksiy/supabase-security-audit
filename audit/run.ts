@@ -1,9 +1,13 @@
-// Runs every exploit and prints a table. Usage: npm run audit:exploits [-- --json]
+// Runs the exploits and prints a table.
+// Usage: npm run audit:exploits [-- --json] [-- F4 F7]   (no ids = all)
 import { exploits } from './exploits/index.ts'
 import type { Finding } from './lib.ts'
 
+const only = process.argv.slice(2).filter((a) => /^F\d+$/i.test(a)).map((a) => Number(a.slice(1)))
+const selected = exploits.filter((_, i) => !only.length || only.includes(i + 1))
+
 const results: Finding[] = []
-for (const exploit of exploits) {
+for (const exploit of selected) {
   try {
     results.push(await exploit())
   } catch (e) {
