@@ -222,6 +222,22 @@ reproduce it, what was changed, and how to check the fix yourself.
 Full outputs: [`audit/results/v0-vulnerable.md`](../audit/results/v0-vulnerable.md),
 [`audit/results/fixed.md`](../audit/results/fixed.md).
 
+**In the cloud.** The fixed version also runs on a real Supabase project (free plan, London region) with Vercel
+hosting: <https://supabase-security-audit-nu.vercel.app>. There, the 15 attack scripts succeed 0 times and the
+Playwright flow passes. The cloud Security Advisor found one more issue that the local run did not show: the sign-up
+trigger function `handle_new_user()` could be called directly through the API, because Postgres lets everyone run
+a new function by default. Fixed in migration `20261205091100_revoke_trigger_function.sql`. What the Advisor still
+lists, and why it stays:
+
+| Advisor note                                                        | Why it stays                                                                                                    |
+| ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `get_public_invoice`, `mark_invoice_paid` run as owner for visitors | The public payment page needs them. Each takes a random token and returns or changes one invoice only (F7, F8). |
+| `admin_platform_stats`, `is_admin` run as owner for signed-in users | Both check the caller's role inside and refuse anyone who is not an admin (F5).                                 |
+| `outbox` has RLS on but no policies                                 | On purpose: only the Edge Function, with the server key, writes there. Users get nothing.                       |
+| Leaked-password protection off                                      | Available on paid plans only. See section 5.                                                                    |
+
+Output: [`audit/automated/advisors-cloud-fixed.json`](../audit/automated/advisors-cloud-fixed.json).
+
 ---
 
 ## 5. Remaining actions and recommendations
@@ -234,7 +250,8 @@ Full outputs: [`audit/results/v0-vulnerable.md`](../audit/results/v0-vulnerable.
    password length 10 with character rules, email confirmation on, secure password change.
 3. On a paid plan: turn on leaked-password protection, daily backups (point-in-time recovery for important data)
    and multi-factor sign-in for admin accounts.
-4. Run the Security Advisor in the cloud dashboard after each schema change. It checks more than the local run.
+4. Run the Security Advisor in the cloud dashboard after each schema change. It checks more than the local run:
+   here it found the open trigger function that the local run missed.
 
 **For the developer:**
 
@@ -254,7 +271,8 @@ Full outputs: [`audit/results/v0-vulnerable.md`](../audit/results/v0-vulnerable.
 ([`audit-kit/CHECKLIST.md`](../audit-kit/CHECKLIST.md)): every table × role (visitor, user A, user B, admin) × action →
 a working attack for each finding → fix → the same attack again plus regression tests.
 
-**Environment.** Local Supabase stack (CLI 2.109, Postgres 17) with demo data only. Attacks were never run against
+**Environment.** Local Supabase stack (CLI 2.109, Postgres 17) with demo data only; the fixed version was then
+checked again on the auditor's own Supabase cloud project. Attacks were never run against
 systems the auditor does not own.
 
 **Not covered:** load and denial-of-service testing, Supabase's own infrastructure, the hosting provider, social

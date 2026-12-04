@@ -11,7 +11,8 @@ can read.
 
 |                    |                                                                                    |
 | ------------------ | ---------------------------------------------------------------------------------- |
-| **Report**         | [report/REPORT.pdf](report/REPORT.pdf) (7 pages) · [Markdown](report/REPORT.md)    |
+| **Live demo**      | <https://supabase-security-audit-nu.vercel.app> (fixed version, `main`)            |
+| **Report**         | [report/REPORT.pdf](report/REPORT.pdf) (8 pages) · [Markdown](report/REPORT.md)    |
 | **Video** (50 s)   | [docs/demo.mp4](docs/demo.mp4): two attacks before and after, then all 15 findings |
 | **Findings**       | [audit/findings.md](audit/findings.md): 3 critical, 8 high, 3 medium, 1 low        |
 | **Attack scripts** | [audit/exploits/](audit/exploits/): one per finding, `npm run audit:exploits`      |
@@ -25,16 +26,18 @@ can read.
 
 ![A client's payment note runs code in the freelancer's browser and reads the login token](docs/screenshots/before-xss.png)
 
-| Check                                     | `v0-vulnerable`             | `main`                                      |
-| ----------------------------------------- | --------------------------- | ------------------------------------------- |
-| Attack scripts (`npm run audit:exploits`) | 15 of 15 succeed            | 0 of 15 succeed                             |
-| Security regression tests (Vitest)        | 15 failed                   | 15 passed                                   |
-| RLS tests in the database (pgTAP)         | —                           | 17 passed                                   |
-| Main user flow (Playwright)               | —                           | 2 passed                                    |
-| Secrets in Git (gitleaks)                 | 2 keys                      | only the 2 rotated keys, ignored on purpose |
-| Supabase Security Advisor (local)         | 1 info note, none of the 15 | —                                           |
+| Check                                     | `v0-vulnerable`             | `main`                                                            |
+| ----------------------------------------- | --------------------------- | ----------------------------------------------------------------- |
+| Attack scripts (`npm run audit:exploits`) | 15 of 15 succeed            | 0 of 15 succeed                                                   |
+| Security regression tests (Vitest)        | 15 failed                   | 15 passed                                                         |
+| RLS tests in the database (pgTAP)         | —                           | 17 passed                                                         |
+| Main user flow (Playwright)               | —                           | 2 passed                                                          |
+| Secrets in Git (gitleaks)                 | 2 keys                      | only the 2 rotated keys, ignored on purpose                       |
+| Supabase Security Advisor (local)         | 1 info note, none of the 15 | —                                                                 |
+| Supabase Security Advisor (cloud)         | —                           | 1 extra issue found and fixed; rest explained in report section 4 |
 
-The last row is the point for clients: an automated scanner is a start, not an audit.
+The Advisor rows are the point for clients: the scanner missed all 15 logic flaws, and the cloud run caught one
+the local run did not. An automated scanner is a start, not an audit.
 
 ## What was wrong (and fixed)
 
@@ -90,8 +93,9 @@ npm run test:security && npm run test:db && npm run test:e2e
 npm run report:pdf      # rebuild report/REPORT.pdf
 ```
 
-Demo users (local only): `alice@clientdesk.test` / `alice-demo-pass`, `bob@clientdesk.test` / `bob-demo-pass`,
-`admin@clientdesk.test` / `admin-demo-pass`. They are seeded directly, so the new password rules (F14) apply only
+Demo users: `alice@clientdesk.test` / `alice-demo-pass`, `bob@clientdesk.test` / `bob-demo-pass` (these two
+also work on the live demo), `admin@clientdesk.test` / `admin-demo-pass` (local only; the cloud admin has a private
+password). They are seeded directly, so the new password rules (F14) apply only
 to new sign-ups.
 
 To see the vulnerable version with today's attack scripts, follow "Reproduce" in section 6 of the
