@@ -29,5 +29,10 @@ export type Invoice = {
   created_at: string
 }
 
+export type PublicInvoice = Pick<
+  Invoice,
+  'id' | 'description' | 'amount' | 'currency' | 'status' | 'due_date'
+> & { freelancer_name: string }
+
 export const money = (amount: number, currency = 'USD') =>
   new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(Number(amount))

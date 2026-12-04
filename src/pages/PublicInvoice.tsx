@@ -3,18 +3,19 @@ import { useParams } from 'react-router'
 import { DemoBanner } from '../components/Layout'
 import { Button, Card, Field, StatusBadge, Textarea } from '../components/ui'
 import { supabase } from '../lib/supabase'
-import { money, type Invoice } from '../lib/types'
+import { money, type PublicInvoice as PublicInvoiceRow } from '../lib/types'
 
 export default function PublicInvoice() {
   const { id } = useParams()
-  const [invoice, setInvoice] = useState<Invoice | null>(null)
+  const [invoice, setInvoice] = useState<PublicInvoiceRow | null>(null)
   const [note, setNote] = useState('')
   const [notFound, setNotFound] = useState(false)
 
   async function load() {
-    const { data } = await supabase.from('invoices').select('*').eq('id', Number(id)).single()
-    if (!data) setNotFound(true)
-    setInvoice(data)
+    const { data } = await supabase.rpc('get_public_invoice', { p_id: Number(id) })
+    const row = data?.[0] ?? null
+    if (!row) setNotFound(true)
+    setInvoice(row)
   }
 
   useEffect(() => {
@@ -37,7 +38,9 @@ export default function PublicInvoice() {
               <h1 className="text-lg font-semibold">Invoice #{invoice.id}</h1>
               <StatusBadge status={invoice.status} />
             </div>
-            <p className="text-sm text-slate-600">{invoice.description}</p>
+            <p className="text-sm text-slate-600">
+              {invoice.description} · from {invoice.freelancer_name}
+            </p>
             <p className="text-3xl font-semibold">{money(invoice.amount, invoice.currency)}</p>
             {invoice.due_date && <p className="text-sm text-slate-500">Due {invoice.due_date}</p>}
             {invoice.status !== 'paid' ? (
